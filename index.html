@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101812">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dante X Amp">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <title>Dante X Amp</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", sans-serif;
+      background: #111312;
+      color: #eeeae1;
+      font-synthesis: none;
+      --panel: #1b1d1b;
+      --line: #3a3d39;
+      --muted: #a3a49c;
+      --accent: #51ff79;
+      --green: #78ff92;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse at 70% -15%, #183b24 0, transparent 38rem),
+        #101512;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      max-width: 1180px;
+      margin: auto;
+      padding: max(26px, env(safe-area-inset-top)) max(30px, env(safe-area-inset-right)) max(42px, env(safe-area-inset-bottom)) max(30px, env(safe-area-inset-left));
+    }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid #38a957;
+      border-radius: 12px;
+      color: var(--accent);
+      font-size: 19px;
+      font-weight: 800;
+      box-shadow: 0 0 18px #3cff7430, inset 0 0 12px #3cff7410;
+    }
+    .brand-name { font-size: 16px; font-weight: 750; letter-spacing: .12em; }
+    .brand-caption { margin-top: 3px; color: var(--muted); font-size: 11px; letter-spacing: .1em; }
+    .header-meta { color: var(--muted); font-size: 12px; }
+
+    main { margin-top: 34px; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 9px 0 7px; font-size: clamp(29px, 5vw, 44px); letter-spacing: -.045em; }
+    .intro { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .toolbar { display: flex; align-items: center; gap: 10px; margin: 22px 0 16px; }
+    .select-wrap { position: relative; }
+    select, .button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #1b1f1c;
+      color: #eeeae1;
+      padding: 0 14px;
+    }
+    select { min-width: 180px; }
+    #audioInput { min-width: 190px; }
+    .button { cursor: pointer; transition: .15s ease; }
+    .button:hover { border-color: #4a9b5b; transform: translateY(-1px); }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: #0b160e; font-weight: 750; box-shadow: 0 0 15px #51ff7940; }
+    .button.primary:hover { background: #83ff9e; }
+    .status { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #747a72; }
+    .status.live .status-dot { background: var(--green); box-shadow: 0 0 12px #78ff92aa; }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(165px, 190px) minmax(340px, 1fr) minmax(190px, 225px);
+      align-items: start;
+      gap: 13px;
+    }
+    .gear-library, .chain-column {
+      min-width: 0;
+      border: 1px solid #3b3e39;
+      border-radius: 7px;
+      background: linear-gradient(160deg, #242723, #171a18 72%);
+      box-shadow: inset 0 1px #ffffff08, 0 8px 18px #0004;
+    }
+    .side-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 13px 12px;
+      border-bottom: 1px solid #383b36;
+    }
+    .side-heading h2 { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .side-count { color: var(--muted); font-size: 10px; }
+    .gear-search { padding: 12px 11px 8px; }
+    .gear-search input {
+      width: 100%;
+      min-height: 34px;
+      border: 1px solid #3b3f39;
+      border-radius: 5px;
+      outline: none;
+      background: #111412;
+      color: #eeeae1;
+      padding: 0 10px;
+      font-size: 11px;
+    }
+    .gear-search input:focus { border-color: #51ff79; box-shadow: 0 0 8px #51ff7933; }
+    .category-tabs { display: flex; gap: 3px; padding: 3px 9px 10px; }
+    .category-button {
+      flex: 1;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 2px;
+      cursor: pointer;
+      font-size: 9px;
+      text-transform: uppercase;
+    }
+    .category-button.active {
+      border-color: #318349;
+      background: #19291d;
+      color: var(--accent);
+      box-shadow: inset 0 0 10px #51ff7914;
+    }
+    .gear-list { display: grid; gap: 7px; padding: 2px 10px 12px; }
+    .gear-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 50px;
+      border: 1px solid #343832;
+      border-radius: 5px;
+      background: linear-gradient(145deg, #292c28, #1c1f1c);
+      padding: 7px;
+    }
+    .gear-item[hidden] { display: none; }
+    .gear-icon {
+      display: grid;
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border: 1px solid #357a49;
+      border-radius: 4px;
+      background: radial-gradient(circle at 35% 25%, #344d37, #182019 72%);
+      color: var(--accent);
+      font-size: 13px;
+      box-shadow: inset 0 0 9px #51ff791a;
+    }
+    .gear-name { display: block; color: #e2dfd7; font-size: 10px; font-weight: 650; }
+    .gear-description { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .editor-column { min-width: 0; }
+    .chain-list { display: grid; gap: 8px; padding: 13px 11px 14px; }
+    .chain-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 45px;
+      border: 1px solid #3c403a;
+      border-radius: 5px;
+      background: linear-gradient(150deg, #2a2d29, #1b1e1b);
+      padding: 7px 9px;
+    }
+    .chain-item:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 100%;
+      height: 9px;
+      border-left: 1px solid #51ff79;
+    }
+    .chain-number { color: var(--accent); font-size: 9px; font-variant-numeric: tabular-nums; }
+    .chain-name { font-size: 10px; font-weight: 650; }
+    .chain-kind { display: block; margin-top: 3px; color: var(--muted); font-size: 8px; letter-spacing: .08em; }
+    .chain-toggle {
+      flex: 0 0 auto;
+      margin-left: auto;
+      border: 1px solid #347644;
+      border-radius: 3px;
+      background: #17231a;
+      color: var(--green);
+      padding: 4px 5px;
+      cursor: pointer;
+      font-size: 7px;
+      font-weight: 750;
+      letter-spacing: .08em;
+    }
+    .chain-toggle[aria-pressed="false"] { border-color: #484d47; background: #1a1d1b; color: #858b83; }
+
+    .panel {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background:
+        linear-gradient(145deg, #2a2c29 0%, #1a1c1a 48%, #222421 100%);
+      padding: 23px;
+      box-shadow: inset 0 1px #ffffff08, 0 12px 28px #0005;
+    }
+    .panel::before, .panel::after {
+      content: "";
+      position: absolute;
+      top: 11px;
+      width: 5px;
+      height: 5px;
+      border: 1px solid #555850;
+      border-radius: 50%;
+      background: #171917;
+      box-shadow: inset 0 1px #000;
+    }
+    .panel::before { left: 11px; }
+    .panel::after { right: 11px; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 4px 0 22px;
+      padding: 4px 2px 17px;
+      border-bottom: 1px solid #41443e;
+      box-shadow: 0 1px #0004;
+    }
+    .amp-face {
+      overflow: hidden;
+      margin: 0 0 20px;
+      border: 1px solid #54564f;
+      border-radius: 5px;
+      background: #151715;
+      box-shadow: 0 5px 12px #0006, inset 0 1px #ffffff10;
+    }
+    .amp-grille {
+      display: flex;
+      min-height: 84px;
+      align-items: center;
+      justify-content: center;
+      border: 5px solid #292b27;
+      background:
+        radial-gradient(ellipse at 50% 140%, #3b3d37, transparent 70%),
+        repeating-linear-gradient(0deg, #282a26 0 2px, #1b1d1a 2px 4px);
+      box-shadow: inset 0 0 24px #000b;
+    }
+    .amp-grille span {
+      border: 1px solid #53775b;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #292b27, #171917);
+      padding: 7px 15px;
+      color: #b7ffc7;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .2em;
+      text-shadow: 0 1px #000;
+    }
+    .amp-faceplate {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 29px;
+      border-top: 1px solid #51ff79;
+      background: linear-gradient(180deg, #294a30, #1a2c1e);
+      padding: 0 10px;
+      color: #d3ffdc;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .amp-led { width: 6px; height: 6px; border-radius: 50%; background: #67ff83; box-shadow: 0 0 9px #51ff79; }
+    .panel-title { font-size: 15px; font-weight: 700; }
+    .panel-subtitle { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .gear-type {
+      border: 1px solid #347644;
+      border-radius: 3px;
+      background: #17231a;
+      padding: 7px 9px;
+      color: var(--accent);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .15em;
+    }
+
+    .controls { display: grid; grid-template-columns: repeat(4, minmax(100px, 1fr)); gap: 12px; }
+    .control {
+      min-height: 154px;
+      padding: 16px 13px 13px;
+      border: 1px solid #3c403b;
+      border-radius: 6px;
+      background: linear-gradient(155deg, #232623, #171917 75%);
+      box-shadow: inset 0 1px #ffffff08, 0 3px 7px #0003;
+      text-align: center;
+    }
+    .control-name { color: #d3d0c8; font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+    .knob {
+      --angle: 0deg;
+      position: relative;
+      width: 68px;
+      height: 68px;
+      margin: 12px auto 10px;
+      border: 1px solid #57675a;
+      border-radius: 50%;
+      background:
+        repeating-conic-gradient(from 220deg, #777a72 0deg 1deg, transparent 1deg 8deg),
+        conic-gradient(from 220deg, var(--accent) 0deg var(--angle), #353a35 var(--angle) 280deg, transparent 280deg 360deg);
+      cursor: ns-resize;
+      touch-action: none;
+      box-shadow: 0 3px 7px #0008;
+    }
+    .knob::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #41443e, #1b1d1b 68%);
+      box-shadow: inset 0 2px 6px #0008;
+    }
+    .knob::after {
+      content: "";
+      position: absolute;
+      left: calc(50% - 1px);
+      top: 8px;
+      width: 2px;
+      height: 12px;
+      border-radius: 2px;
+      background: #d5ffe0;
+      transform-origin: 1px 25px;
+      transform: rotate(var(--rotation, -140deg));
+    }
+    .control output { color: var(--accent); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .control input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+    .meter-bank {
+      display: grid;
+      gap: 8px;
+      margin-top: 15px;
+      border: 1px solid #343832;
+      border-radius: 5px;
+      background: #141715;
+      padding: 11px 12px;
+    }
+    .meter-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 44px; align-items: center; gap: 9px; }
+    .meter-label { color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: .12em; }
+    .meter { display: flex; gap: 2px; min-width: 0; height: 8px; }
+    .meter-segment { flex: 1; min-width: 2px; border-radius: 1px; background: #343a34; }
+    .meter-segment.active { background: var(--green); box-shadow: 0 0 5px #78ff9266; }
+    .meter-segment.active:nth-child(n+15) { background: #cbff62; }
+    .meter-segment.active:nth-child(n+19) { background: #ff6d6d; }
+    .meter-value { color: #b6b8af; font-size: 9px; font-variant-numeric: tabular-nums; text-align: right; }
+
+    .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 19px; }
+    .note { max-width: 620px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .bypass {
+      border: 1px solid #3a403a;
+      border-radius: 7px;
+      background: transparent;
+      padding: 8px 11px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .bypass.on { border-color: #3c8b50; color: var(--green); box-shadow: 0 0 9px #51ff7918; }
+    .message { min-height: 18px; margin-top: 13px; color: #e0a073; font-size: 12px; }
+
+    .practice-dock { display: grid; grid-template-columns: minmax(210px, .85fr) minmax(310px, 1.2fr) minmax(220px, .95fr); gap: 13px; margin-top: 13px; }
+    .practice-card {
+      min-width: 0;
+      border: 1px solid #3b493d;
+      border-radius: 7px;
+      background: linear-gradient(155deg, #202621, #151a16);
+      box-shadow: inset 0 1px #ffffff08, 0 8px 18px #0004;
+      padding: 14px;
+    }
+    .practice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .practice-title { color: #dce5dc; font-size: 9px; font-weight: 750; letter-spacing: .14em; }
+    .practice-state { color: var(--green); font-size: 8px; font-weight: 700; letter-spacing: .1em; }
+    .tuner-reading { display: flex; align-items: baseline; gap: 10px; margin: 13px 0 9px; }
+    .tuner-note { color: var(--accent); font-size: 30px; font-weight: 750; letter-spacing: -.05em; text-shadow: 0 0 14px #51ff7940; }
+    .tuner-frequency { color: var(--muted); font-size: 10px; }
+    .tuner-track { position: relative; height: 14px; border: 1px solid #3a443b; border-radius: 3px; background: #101411; }
+    .tuner-track::before { content: ""; position: absolute; left: 50%; top: 0; height: 100%; border-left: 1px solid #7dff96; box-shadow: 0 0 7px #51ff79; }
+    .tuner-needle { position: absolute; left: 50%; top: -4px; width: 3px; height: 20px; border-radius: 2px; background: #eaffee; box-shadow: 0 0 8px #51ff79; transform: translateX(-50%); transition: left .1s linear; }
+    .tuner-scale { display: flex; justify-content: space-between; margin-top: 5px; color: #8d978d; font-size: 8px; }
+    .tempo-display { color: var(--accent); font-size: 21px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .tempo-display small { margin-left: 4px; color: var(--muted); font-size: 9px; font-weight: 600; }
+    .tempo-range { width: 100%; margin: 13px 0 10px; accent-color: var(--accent); }
+    .metro-controls { display: flex; align-items: center; gap: 7px; }
+    .metro-controls select { min-width: 70px; min-height: 34px; padding: 0 8px; font-size: 10px; }
+    .metro-controls .button { min-height: 34px; padding: 0 10px; font-size: 10px; }
+    .beat-lights { display: flex; gap: 5px; margin-left: auto; }
+    .beat-light { width: 7px; height: 7px; border: 1px solid #485148; border-radius: 50%; background: #252b26; }
+    .beat-light.current { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 8px #51ff79a0; }
+    .recording-copy { margin: 11px 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .recording-controls { display: flex; gap: 7px; }
+    .recording-controls .button { min-height: 34px; padding: 0 10px; font-size: 10px; }
+    .recording-status { margin-top: 9px; color: var(--muted); font-size: 9px; }
+    .recording-status.live { color: var(--green); }
+    .recording-playback { width: 100%; height: 32px; margin-top: 10px; accent-color: var(--accent); }
+    .recording-download { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 10px; }
+    .preset-dialog {
+      width: min(390px, calc(100vw - 32px));
+      border: 1px solid #43654a;
+      border-radius: 9px;
+      background: linear-gradient(155deg, #202720, #121713);
+      box-shadow: 0 20px 70px #000b, 0 0 25px #51ff791c;
+      color: #eeeae1;
+      padding: 0;
+    }
+    .preset-dialog::backdrop { background: #050806bb; backdrop-filter: blur(4px); }
+    .preset-form { display: grid; gap: 14px; padding: 20px; }
+    .preset-form h2 { margin: 0; color: var(--accent); font-size: 16px; }
+    .preset-form label { display: grid; gap: 7px; color: var(--muted); font-size: 11px; }
+    .preset-form input {
+      min-height: 40px;
+      border: 1px solid #3b493d;
+      border-radius: 5px;
+      outline: none;
+      background: #101411;
+      color: #f0f3ed;
+      padding: 0 10px;
+    }
+    .preset-form input:focus { border-color: var(--accent); }
+    .preset-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    @media (pointer: coarse) {
+      .button { min-height: 46px; }
+      .category-button { min-height: 40px; font-size: 10px; }
+      .chain-toggle { min-width: 44px; min-height: 40px; font-size: 9px; }
+      .bypass { min-height: 44px; }
+      .knob { width: 72px; height: 72px; }
+    }
+
+    @media (max-width: 980px) {
+      .toolbar { flex-wrap: wrap; }
+      .workbench { grid-template-columns: minmax(165px, 190px) minmax(0, 1fr); }
+      .chain-column { grid-column: 1 / -1; }
+      .chain-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .chain-item:not(:last-child)::after { display: none; }
+      .practice-dock { grid-template-columns: 1fr 1fr; }
+      .practice-card:last-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      }
+      main { margin-top: 34px; }
+      .header-meta { display: none; }
+      .toolbar { flex-wrap: wrap; }
+      .status { width: 100%; margin-left: 2px; }
+      .workbench { grid-template-columns: 1fr; }
+      .chain-column { grid-column: auto; }
+      .chain-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gear-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .practice-dock { grid-template-columns: 1fr; }
+      .practice-card:last-child { grid-column: auto; }
+      .controls { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+      .panel { padding: 17px; }
+      .panel-head { margin-bottom: 18px; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+      .control:last-child { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">D</div>
+        <div>
+          <div class="brand-name">DANTE X AMP</div>
+          <div class="brand-caption">YOUR SOUND, YOUR WAY</div>
+        </div>
+      </div>
+      <div class="header-meta">An original guitar tone studio</div>
+    </header>
+
+    <main>
+      <div class="eyebrow">Studio / Input 01</div>
+      <h1>Find your sound.</h1>
+      <p class="intro">Shape a signal chain, dial in a tone, and make it yours.</p>
+
+      <div class="toolbar">
+        <label class="select-wrap">
+          <span class="sr-only">Choose a preset</span>
+          <select id="preset" aria-label="Choose a preset">
+            <option value="clean">Clear Room</option>
+            <option value="edge">Soft Breakup</option>
+            <option value="drive">Night Drive</option>
+          </select>
+        </label>
+        <select id="audioInput" aria-label="Audio input">
+          <option value="">Default audio input</option>
+        </select>
+        <button class="button" id="switchAudioInput" type="button" disabled>Use input</button>
+        <button class="button" id="savePreset" type="button">Save settings</button>
+        <button class="button" id="saveNamedPreset" type="button">Save preset</button>
+        <button class="button primary" id="startAudio" type="button">Enable audio</button>
+        <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Audio off</span></div>
+      </div>
+
+      <section class="workbench" aria-label="Dante X Amp workbench">
+        <aside class="gear-library" aria-label="Gear library">
+          <div class="side-heading">
+            <h2>Gear shelf</h2>
+            <span class="side-count">06 items</span>
+          </div>
+          <div class="gear-search">
+            <input id="gearSearch" type="search" placeholder="Find a sound..." aria-label="Search gear">
+          </div>
+          <div class="category-tabs" role="group" aria-label="Filter gear">
+            <button class="category-button active" type="button" data-category="all">All</button>
+            <button class="category-button" type="button" data-category="amp">Amps</button>
+            <button class="category-button" type="button" data-category="fx">FX</button>
+            <button class="category-button" type="button" data-category="mod">Mod</button>
+            <button class="category-button" type="button" data-category="cabinet">Cabs</button>
+          </div>
+          <div class="gear-list">
+            <div class="gear-item" data-category="amp" data-search="open combo clean amplifier">
+              <span class="gear-icon" aria-hidden="true">A</span>
+              <span><span class="gear-name">Open Combo</span><span class="gear-description">Clean amp · 01</span></span>
+            </div>
+            <div class="gear-item" data-category="fx" data-search="warm stage overdrive drive">
+              <span class="gear-icon" aria-hidden="true">D</span>
+              <span><span class="gear-name">Warm Stage</span><span class="gear-description">Soft drive · 02</span></span>
+            </div>
+            <div class="gear-item" data-category="fx" data-search="room verb reverb space">
+              <span class="gear-icon" aria-hidden="true">R</span>
+              <span><span class="gear-name">Room Verb</span><span class="gear-description">Short room · 03</span></span>
+            </div>
+            <div class="gear-item" data-category="fx" data-search="echo line delay time">
+              <span class="gear-icon" aria-hidden="true">E</span>
+              <span><span class="gear-name">Echo Line</span><span class="gear-description">Single repeat · 04</span></span>
+            </div>
+            <div class="gear-item" data-category="mod" data-search="lush chorus modulation shimmer">
+              <span class="gear-icon" aria-hidden="true">M</span>
+              <span><span class="gear-name">Lush Chorus</span><span class="gear-description">Wide modulation · 05</span></span>
+            </div>
+            <div class="gear-item" data-category="cabinet" data-search="birch cabinet speaker open back">
+              <span class="gear-icon" aria-hidden="true">C</span>
+              <span><span class="gear-name">Birch 1 × 12</span><span class="gear-description">Open cabinet · 06</span></span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="editor-column">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Open Combo</div>
+                <div class="panel-subtitle">A clean, responsive starting point</div>
+              </div>
+              <div class="gear-type">AMPLIFIER</div>
+            </div>
+
+            <div class="amp-face" aria-label="Original Open Combo amplifier illustration">
+              <div class="amp-grille"><span>DANTE X AMP · SERIES 01</span></div>
+              <div class="amp-faceplate"><span>Open Combo</span><span>Solid State · 1 × 12</span><span class="amp-led" aria-label="Power on"></span></div>
+            </div>
+
+            <div class="controls">
+              <div class="control">
+                <div class="control-name">Gain</div>
+                <div class="knob" role="slider" tabindex="0" aria-label="Gain" aria-valuemin="0" aria-valuemax="100" aria-valuenow="28" data-control="gain"></div>
+                <output data-value="gain">28%</output>
+                <input type="range" min="0" max="100" value="28" aria-hidden="true" tabindex="-1">
+              </div>
+              <div class="control">
+                <div class="control-name">Bass</div>
+                <div class="knob" role="slider" tabindex="0" aria-label="Bass" aria-valuemin="0" aria-valuemax="100" aria-valuenow="54" data-control="bass"></div>
+                <output data-value="bass">54%</output>
+                <input type="range" min="0" max="100" value="54" aria-hidden="true" tabindex="-1">
+              </div>
+              <div class="control">
+                <div class="control-name">Middle</div>
+                <div class="knob" role="slider" tabindex="0" aria-label="Middle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-control="middle"></div>
+                <output data-value="middle">50%</output>
+                <input type="range" min="0" max="100" value="50" aria-hidden="true" tabindex="-1">
+              </div>
+              <div class="control">
+                <div class="control-name">Treble</div>
+                <div class="knob" role="slider" tabindex="0" aria-label="Treble" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" data-control="treble"></div>
+                <output data-value="treble">62%</output>
+                <input type="range" min="0" max="100" value="62" aria-hidden="true" tabindex="-1">
+              </div>
+              <div class="control">
+                <div class="control-name">Presence</div>
+                <div class="knob" role="slider" tabindex="0" aria-label="Presence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48" data-control="presence"></div>
+                <output data-value="presence">48%</output>
+                <input type="range" min="0" max="100" value="48" aria-hidden="true" tabindex="-1">
+              </div>
+              <div class="control">
+                <div class="control-name">Room</div>
+                <div class="knob" role="slider" tabindex="0" aria-label="Room reverb" aria-valuemin="0" aria-valuemax="100" aria-valuenow="14" data-control="reverb"></div>
+                <output data-value="reverb">14%</output>
+                <input type="range" min="0" max="100" value="14" aria-hidden="true" tabindex="-1">
+              </div>
+              <div class="control">
+                <div class="control-name">Echo</div>
+                <div class="knob" role="slider" tabindex="0" aria-label="Echo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" data-control="delay"></div>
+                <output data-value="delay">8%</output>
+                <input type="range" min="0" max="100" value="8" aria-hidden="true" tabindex="-1">
+              </div>
+              <div class="control">
+                <div class="control-name">Output</div>
+                <div class="knob" role="slider" tabindex="0" aria-label="Output level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" data-control="output"></div>
+                <output data-value="output">65%</output>
+                <input type="range" min="0" max="100" value="65" aria-hidden="true" tabindex="-1">
+              </div>
+            </div>
+
+            <div class="meter-bank" aria-label="Audio level meters">
+              <div class="meter-row">
+                <span class="meter-label">INPUT</span>
+                <div class="meter" data-meter="input" aria-label="Input level"></div>
+                <span class="meter-value" data-meter-value="input">— dB</span>
+              </div>
+              <div class="meter-row">
+                <span class="meter-label">OUTPUT</span>
+                <div class="meter" data-meter="output" aria-label="Output level"></div>
+                <span class="meter-value" data-meter-value="output">— dB</span>
+              </div>
+            </div>
+
+            <div class="footer-row">
+              <p class="note">Connect an instrument input and use headphones to avoid feedback. This early browser prototype uses your device microphone; dedicated low-latency audio support comes later.</p>
+              <button class="bypass on" id="bypass" type="button" aria-pressed="false">● Chain active</button>
+            </div>
+            <div class="message" id="message" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <aside class="chain-column" aria-label="Signal chain">
+          <div class="side-heading">
+            <h2>Signal path</h2>
+            <span class="side-count">7 stages</span>
+          </div>
+          <div class="chain-list">
+            <div class="chain-item"><span class="chain-number">01</span><span><span class="chain-name">Instrument</span><span class="chain-kind">INPUT</span></span></div>
+            <div class="chain-item"><span class="chain-number">02</span><span><span class="chain-name">Warm Stage</span><span class="chain-kind">DRIVE</span></span><button class="chain-toggle" type="button" data-effect-toggle="drive" aria-label="Toggle Warm Stage" aria-pressed="true">ON</button></div>
+            <div class="chain-item"><span class="chain-number">03</span><span><span class="chain-name">Open Combo</span><span class="chain-kind">AMPLIFIER</span></span></div>
+            <div class="chain-item"><span class="chain-number">04</span><span><span class="chain-name">Room Verb</span><span class="chain-kind">SPACE</span></span><button class="chain-toggle" type="button" data-effect-toggle="reverb" aria-label="Toggle Room Verb" aria-pressed="true">ON</button></div>
+            <div class="chain-item"><span class="chain-number">05</span><span><span class="chain-name">Echo Line</span><span class="chain-kind">TIME</span></span><button class="chain-toggle" type="button" data-effect-toggle="delay" aria-label="Toggle Echo Line" aria-pressed="true">ON</button></div>
+            <div class="chain-item"><span class="chain-number">06</span><span><span class="chain-name">Lush Chorus</span><span class="chain-kind">MODULATION</span></span><button class="chain-toggle" type="button" data-effect-toggle="chorus" aria-label="Toggle Lush Chorus" aria-pressed="true">ON</button></div>
+            <div class="chain-item"><span class="chain-number">07</span><span><span class="chain-name">Birch 1 × 12</span><span class="chain-kind">CABINET</span></span></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="practice-dock" aria-label="Practice tools">
+        <div class="practice-card">
+          <div class="practice-head">
+            <span class="practice-title">CHROMATIC TUNER</span>
+            <span class="practice-state" id="tunerState">STANDBY</span>
+          </div>
+          <div class="tuner-reading">
+            <span class="tuner-note" id="tunerNote">--</span>
+            <span class="tuner-frequency" id="tunerFrequency">Enable audio to tune</span>
+          </div>
+          <div class="tuner-track" aria-hidden="true"><span class="tuner-needle" id="tunerNeedle"></span></div>
+          <div class="tuner-scale"><span>FLAT</span><span>IN TUNE</span><span>SHARP</span></div>
+        </div>
+
+        <div class="practice-card">
+          <div class="practice-head">
+            <span class="practice-title">METRONOME</span>
+            <span class="tempo-display"><span id="tempoReadout">96</span><small>BPM</small></span>
+          </div>
+          <input class="tempo-range" id="tempo" type="range" min="40" max="220" value="96" aria-label="Metronome tempo">
+          <div class="metro-controls">
+            <select id="timeSignature" aria-label="Time signature">
+              <option value="4">4 / 4</option>
+              <option value="3">3 / 4</option>
+              <option value="6">6 / 8</option>
+            </select>
+            <button class="button primary" id="metroToggle" type="button">Start</button>
+            <button class="button" id="tapTempo" type="button">Tap</button>
+            <div class="beat-lights" aria-label="Beat indicator">
+              <span class="beat-light"></span><span class="beat-light"></span><span class="beat-light"></span>
+              <span class="beat-light"></span><span class="beat-light"></span><span class="beat-light"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="practice-card">
+          <div class="practice-head">
+            <span class="practice-title">TAKE RECORDER</span>
+            <span class="practice-state" id="recorderState">READY</span>
+          </div>
+          <p class="recording-copy">Capture your processed tone and play it back here.</p>
+          <div class="recording-controls">
+            <button class="button primary" id="recordStart" type="button" disabled>Record</button>
+            <button class="button" id="recordStop" type="button" disabled>Stop</button>
+          </div>
+          <audio class="recording-playback" id="recordingPlayback" controls hidden></audio>
+          <a class="recording-download" id="recordingDownload" hidden download="dante-x-amp-take.webm">Download take</a>
+        </div>
+      </section>
+
+      <dialog class="preset-dialog" id="presetDialog" aria-labelledby="presetDialogTitle">
+        <form class="preset-form" method="dialog">
+          <h2 id="presetDialogTitle">Save a custom preset</h2>
+          <label for="presetName">Preset name
+            <input id="presetName" name="presetName" maxlength="32" required autocomplete="off" placeholder="e.g. Midnight Clean">
+          </label>
+          <div class="preset-actions">
+            <button class="button" type="submit" value="cancel">Cancel</button>
+            <button class="button primary" type="submit" value="save">Save preset</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const values = { gain: 28, bass: 54, middle: 50, treble: 62, presence: 48, reverb: 14, delay: 8, output: 65 };
+      const effectEnabled = { drive: true, reverb: true, delay: true, chorus: true };
+      const builtInPresets = {
+        clean: { gain: 18, bass: 56, middle: 48, treble: 68, presence: 62, reverb: 12, delay: 4, output: 65 },
+        edge: { gain: 48, bass: 55, middle: 58, treble: 59, presence: 52, reverb: 18, delay: 12, output: 58 },
+        drive: { gain: 78, bass: 58, middle: 62, treble: 51, presence: 44, reverb: 10, delay: 20, output: 48 }
+      };
+      const knobs = [...document.querySelectorAll(".knob")];
+      const meters = {};
+      const pitchBuffer = new Float32Array(2048);
+      const message = document.getElementById("message");
+      let context;
+      let stream;
+      let nodes;
+      let recordDestination;
+      let recorder;
+      let recordedChunks = [];
+      let recordingUrl;
+      let bypassed = false;
+      let lastPitchUpdate = 0;
+      let metroInterval = null;
+      let currentBeat = 0;
+      let tapTimes = [];
+
+      document.querySelectorAll(".meter").forEach(meter => {
+        const segments = [];
+        for (let i = 0; i < 20; i++) {
+          const segment = document.createElement("span");
+          segment.className = "meter-segment";
+          meter.append(segment);
+          segments.push(segment);
+        }
+        meters[meter.dataset.meter] = {
+          analyser: null,
+          buffer: new Float32Array(256),
+          segments,
+          value: document.querySelector(`[data-meter-value="${meter.dataset.meter}"]`)
+        };
+      });
+
+      function setValue(name, raw) {
+        const value = Math.max(0, Math.min(100, Math.round(raw)));
+        values[name] = value;
+        const knob = document.querySelector(`[data-control="${name}"]`);
+        knob.setAttribute("aria-valuenow", value);
+        knob.style.setProperty("--angle", `${value * 2.8}deg`);
+        knob.style.setProperty("--rotation", `${-140 + value * 2.8}deg`);
+        knob.parentElement.querySelector("input").value = value;
+        document.querySelector(`[data-value="${name}"]`).textContent = `${value}%`;
+        updateAudio();
+      }
+
+      function makeImpulse(audioContext) {
+        const length = Math.floor(audioContext.sampleRate * 1.4);
+        const impulse = audioContext.createBuffer(2, length, audioContext.sampleRate);
+        for (let channel = 0; channel < 2; channel++) {
+          const data = impulse.getChannelData(channel);
+          for (let i = 0; i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+          }
+        }
+        return impulse;
+      }
+
+      function makeDriveCurve(amount) {
+        const samples = 44100;
+        const curve = new Float32Array(samples);
+        const drive = 1 + amount * 0.11;
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / samples - 1;
+          curve[i] = amount === 0 ? x : Math.tanh(x * drive);
+        }
+        return curve;
+      }
+
+      function updateAudio() {
+        if (!nodes) return;
+        const driveAmount = bypassed || !effectEnabled.drive ? 0 : values.gain;
+        nodes.drive.curve = makeDriveCurve(driveAmount);
+        nodes.eqBass.gain.setTargetAtTime(bypassed ? 0 : ((values.bass - 50) / 50) * 12, context.currentTime, 0.03);
+        nodes.eqMiddle.gain.setTargetAtTime(bypassed ? 0 : ((values.middle - 50) / 50) * 12, context.currentTime, 0.03);
+        nodes.eqTreble.gain.setTargetAtTime(bypassed ? 0 : ((values.treble - 50) / 50) * 12, context.currentTime, 0.03);
+        nodes.eqPresence.gain.setTargetAtTime(bypassed ? 0 : ((values.presence - 50) / 50) * 10, context.currentTime, 0.03);
+        nodes.reverbGain.gain.setTargetAtTime(bypassed || !effectEnabled.reverb ? 0 : values.reverb / 160, context.currentTime, 0.03);
+        nodes.delayGain.gain.setTargetAtTime(bypassed || !effectEnabled.delay ? 0 : values.delay / 180, context.currentTime, 0.03);
+        nodes.chorusMix.gain.setTargetAtTime(bypassed || !effectEnabled.chorus ? 0 : 0.22, context.currentTime, 0.03);
+        nodes.master.gain.setTargetAtTime(values.output / 100, context.currentTime, 0.03);
+      }
+
+      function detectPitch(analyser) {
+        analyser.getFloatTimeDomainData(pitchBuffer);
+        const rms = Math.sqrt(pitchBuffer.reduce((sum, sample) => sum + sample * sample, 0) / pitchBuffer.length);
+        if (rms < 0.012) return null;
+
+        const minLag = Math.floor(context.sampleRate / 1000);
+        const maxLag = Math.min(Math.floor(context.sampleRate / 65), pitchBuffer.length / 2);
+        let previous = 0;
+        let beforePrevious = 0;
+        for (let lag = minLag; lag <= maxLag; lag++) {
+          let correlation = 0;
+          let samples = 0;
+          for (let i = 0; i < pitchBuffer.length - lag; i += 2) {
+            correlation += pitchBuffer[i] * pitchBuffer[i + lag];
+            samples++;
+          }
+          correlation /= samples;
+          if (lag > minLag + 1 && previous > beforePrevious && previous >= correlation && previous > 0.25) {
+            const curvature = beforePrevious - 2 * previous + correlation;
+            const correction = curvature ? 0.5 * (beforePrevious - correlation) / curvature : 0;
+            return context.sampleRate / (lag - 1 + correction);
+          }
+          beforePrevious = previous;
+          previous = correlation;
+        }
+        return null;
+      }
+
+      function showPitch(frequency) {
+        const note = document.getElementById("tunerNote");
+        const readout = document.getElementById("tunerFrequency");
+        const state = document.getElementById("tunerState");
+        const needle = document.getElementById("tunerNeedle");
+        if (!frequency) {
+          note.textContent = "--";
+          readout.textContent = "Play a clear note";
+          state.textContent = "LISTENING";
+          needle.style.left = "50%";
+          return;
+        }
+
+        const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+        const midi = Math.round(69 + 12 * Math.log2(frequency / 440));
+        const target = 440 * Math.pow(2, (midi - 69) / 12);
+        const cents = Math.round(1200 * Math.log2(frequency / target));
+        note.textContent = `${noteNames[(midi + 120) % 12]}${Math.floor(midi / 12) - 1}`;
+        readout.textContent = `${frequency.toFixed(1)} Hz · ${cents > 0 ? "+" : ""}${cents} cents`;
+        state.textContent = Math.abs(cents) <= 5 ? "IN TUNE" : cents < 0 ? "FLAT" : "SHARP";
+        needle.style.left = `${50 + Math.max(-50, Math.min(50, cents)) * 0.9}%`;
+      }
+
+      function updateMeters(timestamp = 0) {
+        Object.values(meters).forEach(meter => {
+          if (!meter.analyser) return;
+          meter.analyser.getFloatTimeDomainData(meter.buffer);
+          const sum = meter.buffer.reduce((total, sample) => total + sample * sample, 0);
+          const rms = Math.sqrt(sum / meter.buffer.length);
+          const decibels = rms > 0 ? Math.max(-60, 20 * Math.log10(rms)) : -60;
+          const activeSegments = Math.round(((decibels + 60) / 60) * meter.segments.length);
+          meter.segments.forEach((segment, index) => {
+            segment.classList.toggle("active", index < activeSegments);
+          });
+          meter.value.textContent = `${Math.round(decibels)} dB`;
+        });
+        if (nodes && timestamp - lastPitchUpdate > 120) {
+          showPitch(detectPitch(nodes.inputAnalyser));
+          lastPitchUpdate = timestamp;
+        }
+        window.requestAnimationFrame(updateMeters);
+      }
+
+      function playMetronomeBeat() {
+        const beatsPerBar = Number(document.getElementById("timeSignature").value);
+        const accented = currentBeat % beatsPerBar === 0;
+        const lights = [...document.querySelectorAll(".beat-light")];
+        lights.forEach((light, index) => {
+          light.classList.toggle("current", index === currentBeat % lights.length && index < beatsPerBar);
+        });
+
+        const oscillator = context.createOscillator();
+        const envelope = context.createGain();
+        const now = context.currentTime;
+        oscillator.frequency.value = accented ? 1320 : 880;
+        envelope.gain.setValueAtTime(0.0001, now);
+        envelope.gain.exponentialRampToValueAtTime(accented ? 0.14 : 0.08, now + 0.004);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+        oscillator.connect(envelope);
+        envelope.connect(context.destination);
+        oscillator.start(now);
+        oscillator.stop(now + 0.06);
+        currentBeat++;
+      }
+
+      async function startMetronome() {
+        const AudioContextType = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextType) throw new Error("Web Audio is not available in this browser.");
+        if (!context) context = new AudioContextType();
+        await context.resume();
+        currentBeat = 0;
+        playMetronomeBeat();
+        metroInterval = window.setInterval(playMetronomeBeat, 60000 / Number(document.getElementById("tempo").value));
+        document.getElementById("metroToggle").textContent = "Stop";
+        document.getElementById("tunerState").textContent = nodes ? "LISTENING" : "AUDIO OFF";
+      }
+
+      function stopMetronome() {
+        window.clearInterval(metroInterval);
+        metroInterval = null;
+        document.getElementById("metroToggle").textContent = "Start";
+        document.querySelectorAll(".beat-light").forEach(light => light.classList.remove("current"));
+      }
+
+      function updateTempo() {
+        const tempo = document.getElementById("tempo");
+        document.getElementById("tempoReadout").textContent = tempo.value;
+        if (metroInterval !== null) {
+          window.clearInterval(metroInterval);
+          metroInterval = window.setInterval(playMetronomeBeat, 60000 / Number(tempo.value));
+        }
+      }
+
+      function startRecording() {
+        if (!recordDestination) throw new Error("Enable audio before recording.");
+        if (typeof MediaRecorder === "undefined") throw new Error("Recording is not supported in this browser.");
+        const formats = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+        const mimeType = typeof MediaRecorder.isTypeSupported === "function"
+          ? formats.find(format => MediaRecorder.isTypeSupported(format))
+          : undefined;
+        recorder = mimeType
+          ? new MediaRecorder(recordDestination.stream, { mimeType })
+          : new MediaRecorder(recordDestination.stream);
+        recordedChunks = [];
+        recorder.ondataavailable = event => {
+          if (event.data && event.data.size > 0) recordedChunks.push(event.data);
+        };
+        recorder.onerror = event => {
+          document.getElementById("recorderState").textContent = "ERROR";
+          message.textContent = event.error ? event.error.message : "The recording failed.";
+        };
+        recorder.onstop = () => {
+          const type = recorder.mimeType || "audio/webm";
+          const blob = new Blob(recordedChunks, { type });
+          if (blob.size === 0) {
+            document.getElementById("recorderState").textContent = "ERROR";
+            message.textContent = "The recording was empty.";
+            return;
+          }
+          if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+          recordingUrl = URL.createObjectURL(blob);
+          const extension = type.includes("mp4") ? "m4a" : "webm";
+          const playback = document.getElementById("recordingPlayback");
+          const download = document.getElementById("recordingDownload");
+          playback.src = recordingUrl;
+          playback.hidden = false;
+          download.href = recordingUrl;
+          download.download = `dante-x-amp-take.${extension}`;
+          download.hidden = false;
+          document.getElementById("recorderState").textContent = "TAKE READY";
+        };
+        recorder.start();
+        document.getElementById("recordStart").disabled = true;
+        document.getElementById("recordStop").disabled = false;
+        document.getElementById("recorderState").textContent = "RECORDING";
+      }
+
+      function stopRecording() {
+        if (!recorder || recorder.state !== "recording") return;
+        recorder.stop();
+        document.getElementById("recordStop").disabled = true;
+        document.getElementById("recordStart").disabled = false;
+        document.getElementById("recorderState").textContent = "PROCESSING";
+      }
+
+      async function switchAudioInput() {
+        if (!nodes || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Enable audio before switching inputs.");
+        }
+        const audioInput = document.getElementById("audioInput");
+        const selectedDeviceId = audioInput.value;
+        const previousTrack = stream.getAudioTracks()[0];
+        const previousDeviceId = previousTrack ? previousTrack.getSettings().deviceId : "";
+        const audioConstraints = {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        };
+        if (selectedDeviceId) audioConstraints.deviceId = { exact: selectedDeviceId };
+
+        let nextStream;
+        try {
+          nextStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+        } catch (error) {
+          audioInput.value = previousDeviceId || "";
+          throw error;
+        }
+        const nextSource = context.createMediaStreamSource(nextStream);
+        nextSource.connect(nodes.inputAnalyser);
+        nodes.source.disconnect();
+        const previousStream = stream;
+        if (previousStream !== nextStream) previousStream.getTracks().forEach(track => track.stop());
+        stream = nextStream;
+        nodes.source = nextSource;
+        const activeTrack = stream.getAudioTracks()[0];
+        try {
+          const activeDeviceId = activeTrack && activeTrack.getSettings().deviceId;
+          await refreshAudioInputs(selectedDeviceId || activeDeviceId || previousDeviceId);
+        } catch (error) {
+          message.textContent = `Input changed, but the device list could not be refreshed: ${error.message}`;
+        }
+        document.getElementById("statusText").textContent = "Microphone active";
+      }
+
+      async function refreshAudioInputs(selectedDeviceId) {
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== "function") return;
+        const select = document.getElementById("audioInput");
+        const preferredDeviceId = selectedDeviceId || select.value;
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const inputs = devices.filter(device => device.kind === "audioinput");
+        select.replaceChildren(new Option("Default audio input", ""));
+        inputs.forEach((device, index) => {
+          const option = new Option(device.label || `Audio input ${index + 1}`, device.deviceId);
+          select.append(option);
+        });
+        if (preferredDeviceId && inputs.some(device => device.deviceId === preferredDeviceId)) {
+          select.value = preferredDeviceId;
+        }
+      }
+
+      async function enableAudio() {
+        message.textContent = "";
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Microphone access requires a secure browser context (localhost or HTTPS).");
+          }
+          const audioInput = document.getElementById("audioInput");
+          const audioConstraints = {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          };
+          if (audioInput.value) audioConstraints.deviceId = { exact: audioInput.value };
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: audioConstraints
+          });
+          const AudioContextType = window.AudioContext || window.webkitAudioContext;
+          if (!context) context = new AudioContextType();
+          await context.resume();
+
+          const source = context.createMediaStreamSource(stream);
+          const inputAnalyser = context.createAnalyser();
+          inputAnalyser.fftSize = pitchBuffer.length;
+          meters.input.buffer = new Float32Array(inputAnalyser.fftSize);
+          const drive = context.createWaveShaper();
+          const eqBass = context.createBiquadFilter();
+          eqBass.type = "lowshelf";
+          eqBass.frequency.value = 160;
+          const eqMiddle = context.createBiquadFilter();
+          eqMiddle.type = "peaking";
+          eqMiddle.frequency.value = 900;
+          eqMiddle.Q.value = 0.8;
+          const eqTreble = context.createBiquadFilter();
+          eqTreble.type = "highshelf";
+          eqTreble.frequency.value = 3200;
+          const eqPresence = context.createBiquadFilter();
+          eqPresence.type = "highshelf";
+          eqPresence.frequency.value = 5200;
+          const dry = context.createGain();
+          const convolver = context.createConvolver();
+          convolver.buffer = makeImpulse(context);
+          const reverbGain = context.createGain();
+          const delay = context.createDelay(1);
+          const feedback = context.createGain();
+          const delayGain = context.createGain();
+          const chorusDelay = context.createDelay(0.06);
+          const chorusLfo = context.createOscillator();
+          const chorusDepth = context.createGain();
+          const chorusMix = context.createGain();
+          const master = context.createGain();
+          const cabinetHigh = context.createBiquadFilter();
+          cabinetHigh.type = "highpass";
+          cabinetHigh.frequency.value = 75;
+          const cabinetLow = context.createBiquadFilter();
+          cabinetLow.type = "lowpass";
+          cabinetLow.frequency.value = 6800;
+          const limiter = context.createDynamicsCompressor();
+          const outputAnalyser = context.createAnalyser();
+          outputAnalyser.fftSize = 256;
+          recordDestination = context.createMediaStreamDestination();
+
+          delay.delayTime.value = 0.28;
+          feedback.gain.value = 0.2;
+          chorusDelay.delayTime.value = 0.022;
+          chorusLfo.frequency.value = 0.8;
+          chorusDepth.gain.value = 0.006;
+          chorusLfo.connect(chorusDepth);
+          chorusDepth.connect(chorusDelay.delayTime);
+          chorusLfo.start();
+          source.connect(inputAnalyser);
+          inputAnalyser.connect(drive);
+          drive.connect(eqBass);
+          eqBass.connect(eqMiddle);
+          eqMiddle.connect(eqTreble);
+          eqTreble.connect(eqPresence);
+          eqPresence.connect(dry);
+          dry.connect(master);
+          eqPresence.connect(convolver);
+          convolver.connect(reverbGain);
+          reverbGain.connect(master);
+          eqPresence.connect(delay);
+          delay.connect(delayGain);
+          delayGain.connect(master);
+          delay.connect(feedback);
+          feedback.connect(delay);
+          eqPresence.connect(chorusDelay);
+          chorusDelay.connect(chorusMix);
+          chorusMix.connect(master);
+          master.connect(cabinetHigh);
+          cabinetHigh.connect(cabinetLow);
+          cabinetLow.connect(limiter);
+          limiter.connect(outputAnalyser);
+          outputAnalyser.connect(context.destination);
+          outputAnalyser.connect(recordDestination);
+          meters.input.analyser = inputAnalyser;
+          meters.output.analyser = outputAnalyser;
+          nodes = { source, drive, eqBass, eqMiddle, eqTreble, eqPresence, reverbGain, delayGain, chorusMix, master, inputAnalyser };
+          updateAudio();
+          updateMeters();
+          document.getElementById("status").classList.add("live");
+          document.getElementById("statusText").textContent = "Microphone active";
+          document.getElementById("startAudio").textContent = "Audio enabled";
+          document.getElementById("startAudio").disabled = true;
+          document.getElementById("tunerState").textContent = "LISTENING";
+          const activeTrack = stream.getAudioTracks()[0];
+          const activeDeviceId = activeTrack && activeTrack.getSettings().deviceId;
+          try {
+            await refreshAudioInputs(activeDeviceId);
+          } catch (error) {
+            message.textContent = `Audio is active, but the input list could not be refreshed: ${error.message}`;
+          }
+          document.getElementById("switchAudioInput").disabled = false;
+          const canRecord = typeof MediaRecorder !== "undefined";
+          document.getElementById("recordStart").disabled = !canRecord;
+          document.getElementById("recorderState").textContent = canRecord ? "READY" : "UNSUPPORTED";
+        } catch (error) {
+          message.textContent = error.message || "Could not enable audio. Check microphone permissions.";
+          if (stream) stream.getTracks().forEach(track => track.stop());
+          stream = null;
+        }
+      }
+
+      knobs.forEach(knob => {
+        const name = knob.dataset.control;
+        const valueFromPointer = event => {
+          const rect = knob.getBoundingClientRect();
+          const center = rect.top + rect.height / 2;
+          setValue(name, 100 - ((event.clientY - center + rect.height / 2) / rect.height) * 100);
+        };
+        knob.addEventListener("pointerdown", event => {
+          knob.setPointerCapture(event.pointerId);
+          valueFromPointer(event);
+        });
+        knob.addEventListener("pointermove", event => {
+          if (knob.hasPointerCapture(event.pointerId)) valueFromPointer(event);
+        });
+        knob.addEventListener("keydown", event => {
+          if (event.key === "ArrowUp" || event.key === "ArrowRight") setValue(name, values[name] + 2);
+          if (event.key === "ArrowDown" || event.key === "ArrowLeft") setValue(name, values[name] - 2);
+        });
+      });
+
+      const presetSelect = document.getElementById("preset");
+      let userPresets = [];
+      function readUserPresets() {
+        const serialized = localStorage.getItem("tone-lab-user-presets");
+        if (!serialized) return [];
+        const parsed = JSON.parse(serialized);
+        if (!Array.isArray(parsed)) throw new Error("Saved preset data is not a list.");
+        return parsed.map(item => {
+          if (!item || typeof item.name !== "string" || !item.name.trim() || !item.values || typeof item.values !== "object") {
+            throw new Error("A saved preset has invalid fields.");
+          }
+          const presetValues = { ...values };
+          Object.entries(item.values).forEach(([name, value]) => {
+            const targetName = name === "tone" ? "treble" : name;
+            if (!Object.prototype.hasOwnProperty.call(values, targetName)) {
+              throw new Error(`Preset "${item.name}" contains an unknown control.`);
+            }
+            if (!Number.isFinite(value) || value < 0 || value > 100) {
+              throw new Error(`Preset "${item.name}" has an invalid ${targetName} value.`);
+            }
+            presetValues[targetName] = value;
+          });
+          const presetEffects = {};
+          Object.keys(effectEnabled).forEach(name => {
+            const enabled = item.effects && item.effects[name] !== undefined ? item.effects[name] : true;
+            if (typeof enabled !== "boolean") throw new Error(`Preset "${item.name}" has an invalid effect state.`);
+            presetEffects[name] = enabled;
+          });
+          return { name: item.name, values: presetValues, effects: presetEffects };
+        });
+      }
+
+      function populateUserPresets() {
+        const existingGroup = document.getElementById("customPresets");
+        if (existingGroup) existingGroup.remove();
+        userPresets = readUserPresets();
+        if (userPresets.length) {
+          const group = document.createElement("optgroup");
+          group.id = "customPresets";
+          group.label = "My presets";
+          userPresets.forEach((preset, index) => {
+            const option = document.createElement("option");
+            option.value = `custom:${index}`;
+            option.textContent = preset.name;
+            group.append(option);
+          });
+          presetSelect.append(group);
+        }
+        return userPresets;
+      }
+
+      function syncEffectToggles() {
+        document.querySelectorAll("[data-effect-toggle]").forEach(button => {
+          const enabled = effectEnabled[button.dataset.effectToggle];
+          button.setAttribute("aria-pressed", String(enabled));
+          button.textContent = enabled ? "ON" : "OFF";
+        });
+      }
+
+      function applyPreset(preset) {
+        const presetValues = { ...(preset.values || preset) };
+        if (presetValues.tone !== undefined && presetValues.treble === undefined) {
+          presetValues.treble = presetValues.tone;
+        }
+        delete presetValues.tone;
+        Object.entries(presetValues).forEach(([name, value]) => {
+          if (Object.prototype.hasOwnProperty.call(values, name)) setValue(name, value);
+        });
+        Object.keys(effectEnabled).forEach(name => {
+          effectEnabled[name] = preset.effects ? preset.effects[name] : true;
+        });
+        syncEffectToggles();
+        updateAudio();
+      }
+
+      try {
+        populateUserPresets();
+      } catch (error) {
+        message.textContent = `Could not load custom presets: ${error.message}`;
+      }
+
+      presetSelect.addEventListener("change", event => {
+        const value = event.target.value;
+        if (builtInPresets[value]) {
+          applyPreset(builtInPresets[value]);
+          return;
+        }
+        const match = value.match(/^custom:(\d+)$/);
+        if (match && userPresets[Number(match[1])]) {
+          applyPreset(userPresets[Number(match[1])]);
+          return;
+        }
+        message.textContent = "The selected preset could not be found.";
+      });
+
+      const presetDialog = document.getElementById("presetDialog");
+      const presetName = document.getElementById("presetName");
+      document.getElementById("saveNamedPreset").addEventListener("click", () => {
+        presetName.value = "";
+        presetDialog.showModal();
+        presetName.focus();
+      });
+      presetDialog.addEventListener("close", () => {
+        if (presetDialog.returnValue !== "save") return;
+        const name = presetName.value.trim();
+        if (!name) {
+          message.textContent = "Enter a name for the preset.";
+          return;
+        }
+        try {
+          const presets = readUserPresets();
+          const existingIndex = presets.findIndex(preset => preset.name.toLowerCase() === name.toLowerCase());
+          const savedPreset = { name, values: { ...values }, effects: { ...effectEnabled } };
+          if (existingIndex >= 0) presets[existingIndex] = savedPreset;
+          else presets.push(savedPreset);
+          localStorage.setItem("tone-lab-user-presets", JSON.stringify(presets));
+          populateUserPresets();
+          const savedIndex = userPresets.findIndex(preset => preset.name.toLowerCase() === name.toLowerCase());
+          presetSelect.value = `custom:${savedIndex}`;
+          localStorage.setItem("tone-lab-settings", JSON.stringify({ values, effects: effectEnabled }));
+          message.textContent = `Preset "${name}" saved.`;
+        } catch (error) {
+          message.textContent = `Could not save preset: ${error.message}`;
+        }
+      });
+
+      document.getElementById("startAudio").addEventListener("click", enableAudio);
+      document.getElementById("audioInput").addEventListener("change", () => {
+        document.getElementById("switchAudioInput").disabled = !nodes;
+      });
+      document.getElementById("switchAudioInput").addEventListener("click", async () => {
+        try {
+          await switchAudioInput();
+        } catch (error) {
+          message.textContent = `Could not switch audio input: ${error.message}`;
+        }
+      });
+      document.getElementById("recordStart").addEventListener("click", () => {
+        try {
+          startRecording();
+        } catch (error) {
+          message.textContent = error.message || "Could not start recording.";
+        }
+      });
+      document.getElementById("recordStop").addEventListener("click", stopRecording);
+      document.getElementById("metroToggle").addEventListener("click", async () => {
+        if (metroInterval !== null) {
+          stopMetronome();
+          return;
+        }
+        try {
+          await startMetronome();
+        } catch (error) {
+          message.textContent = error.message || "Could not start the metronome.";
+        }
+      });
+      document.getElementById("tempo").addEventListener("input", updateTempo);
+      document.getElementById("timeSignature").addEventListener("change", () => {
+        currentBeat = 0;
+        document.querySelectorAll(".beat-light").forEach(light => light.classList.remove("current"));
+      });
+      document.getElementById("tapTempo").addEventListener("click", () => {
+        const now = performance.now();
+        tapTimes = tapTimes.filter(time => now - time < 3000);
+        tapTimes.push(now);
+        if (tapTimes.length > 5) tapTimes.shift();
+        if (tapTimes.length < 2) return;
+        const intervals = tapTimes.slice(1).map((time, index) => time - tapTimes[index]);
+        const average = intervals.reduce((sum, interval) => sum + interval, 0) / intervals.length;
+        const tempo = document.getElementById("tempo");
+        tempo.value = Math.max(Number(tempo.min), Math.min(Number(tempo.max), Math.round(60000 / average)));
+        updateTempo();
+      });
+      document.getElementById("bypass").addEventListener("click", event => {
+        bypassed = !bypassed;
+        event.currentTarget.classList.toggle("on", !bypassed);
+        event.currentTarget.setAttribute("aria-pressed", String(bypassed));
+        event.currentTarget.textContent = bypassed ? "○ Chain bypassed" : "● Chain active";
+        updateAudio();
+      });
+      document.querySelectorAll("[data-effect-toggle]").forEach(button => {
+        button.addEventListener("click", () => {
+          const effect = button.dataset.effectToggle;
+          effectEnabled[effect] = !effectEnabled[effect];
+          syncEffectToggles();
+          updateAudio();
+        });
+      });
+      const gearSearch = document.getElementById("gearSearch");
+      const gearItems = [...document.querySelectorAll(".gear-item")];
+      const categoryButtons = [...document.querySelectorAll(".category-button")];
+      function filterGear() {
+        const category = categoryButtons.find(button => button.classList.contains("active")).dataset.category;
+        const query = gearSearch.value.trim().toLowerCase();
+        gearItems.forEach(item => {
+          item.hidden = (category !== "all" && item.dataset.category !== category) ||
+            !item.dataset.search.includes(query);
+        });
+      }
+      categoryButtons.forEach(button => {
+        button.addEventListener("click", () => {
+          categoryButtons.forEach(category => category.classList.toggle("active", category === button));
+          filterGear();
+        });
+      });
+      gearSearch.addEventListener("input", filterGear);
+      refreshAudioInputs().catch(error => {
+        message.textContent = `Could not list audio inputs: ${error.message}`;
+      });
+      document.getElementById("savePreset").addEventListener("click", () => {
+        localStorage.setItem("tone-lab-settings", JSON.stringify({ values, effects: effectEnabled }));
+        message.textContent = "Settings saved in this browser.";
+        window.setTimeout(() => { message.textContent = ""; }, 2500);
+      });
+
+      const saved = localStorage.getItem("tone-lab-settings");
+      if (saved) {
+        try {
+          const settings = JSON.parse(saved);
+          applyPreset(settings);
+        } catch (error) {
+          message.textContent = `Could not load saved settings: ${error.message}`;
+        }
+      }
+      knobs.forEach(knob => setValue(knob.dataset.control, values[knob.dataset.control]));
+      syncEffectToggles();
+    })();
+
+    if ("serviceWorker" in navigator && isSecureContext && ["http:", "https:"].includes(location.protocol)) {
+      navigator.serviceWorker.register("./service-worker.js").catch(error => {
+        console.error("Could not register the offline app worker.", error);
+      });
+    }
+  </script>
+</body>
+</html>
